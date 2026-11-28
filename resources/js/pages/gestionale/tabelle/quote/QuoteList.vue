@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import InputError from '@/components/InputError.vue';
 import PageHeaderGuide from '@/components/PageHeaderGuide.vue';
 import QuoteMillesimiGuide from '@/components/guides/QuoteMillesimiGuide.vue';
+import QuoteInDuePassaggi from '@/components/gestionale/tabelle/QuoteInDuePassaggi.vue';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Plus, LoaderCircle, Trash2, Table as TableIcon, Info, Hash, Home, Check, Search, ArrowUp, ArrowDown, ArrowUpDown, X, Layers, Building2, DoorOpen, Shapes } from 'lucide-vue-next';
 import { usePermission } from "@/composables/permissions";
@@ -34,6 +35,8 @@ const props = defineProps<{
   tabella: Tabella;
   millesimi: Millesimo[];
   immobili: Immobile[];
+  /** La tabella in due passaggi (issue #75): la pagina è in sola lettura, con il calcolo accanto a ogni unità. `null` per una tabella a mano. */
+  due_passaggi?: { calcolo: Record<number, string>; non_pronti: { palazzina_id: number; edificio: string; motivo: string }[] } | null;
 }>()
 
 const showNoImmobiliDialog = ref(false);
@@ -831,7 +834,17 @@ const submit = () => {
       >
       </PageHeaderGuide>
 
-      <form @submit.prevent="submit" class="space-y-6">
+      <!-- Una tabella in due passaggi si legge e basta: i suoi millesimi li scrive il programma (issue #75). -->
+      <QuoteInDuePassaggi
+        v-if="props.due_passaggi"
+        :condominio-id="props.condominio.id"
+        :tabella="props.tabella"
+        :millesimi="props.millesimi"
+        :calcolo="props.due_passaggi.calcolo"
+        :non-pronti="props.due_passaggi.non_pronti"
+      />
+
+      <form v-else @submit.prevent="submit" class="space-y-6">
         
         <Card class="border-dashed shadow-sm bg-slate-50/50 dark:bg-slate-900/20">
           <!--
